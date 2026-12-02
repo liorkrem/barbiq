@@ -81,27 +81,80 @@ function formState() {
   };
 }
 
+/** All dates in the form (main + extra), without blanks or duplicates, in order. */
+function allDates() {
+  const extra = [...document.querySelectorAll('#extraDates input')].map((i) => i.value);
+  return [...new Set([$('date').value, ...extra].filter(Boolean))].sort();
+}
+
+/** The entry that would be saved for one date, given the form state. */
+function entryFor(date, s) {
+  const morocco = isMorocco(s.place);
+  const sat = isSaturday(date);
+  const e = {
+    date,
+    place: s.place,
+    morocco,
+    over12: !morocco && !sat && s.over12,
+    over13: !morocco && !sat && s.over12 && s.over13,
+    freeDay: morocco && !sat && s.freeDay,
+  };
+  const { pct, reason } = calcPct(e);
+  return { ...e, pct, reason };
+}
+
+function addDateRow(value = '') {
+  const row = document.createElement('div');
+  row.className = 'date-row';
+  row.innerHTML = `<input type="date" value="${value}">
+    <small class="hint"></small>
+    <button type="button" class="del" aria-label="הסר תאריך">✕</button>`;
+  $('extraDates').append(row);
+  row.querySelector('input').addEventListener('change', refreshForm);
+  row.querySelector('.del').addEventListener('click', () => { row.remove(); refreshForm(); });
+  refreshForm();
+  if (!value) row.querySelector('input').focus();
+}
+
 function refreshForm() {
   const s = formState();
   $('dayName').textContent = dayName(s.date);
+  document.querySelectorAll('#extraDates .date-row').forEach((r) => {
+    r.querySelector('small').textContent = dayName(r.querySelector('input').value);
+  });
 
-  const sat = s.date && isSaturday(s.date);
+  const dates = allDates();
+  const anyWeekday = dates.some((d) => !isSaturday(d));
   const morocco = isMorocco(s.place);
 
   // Hours boxes only matter on a regular weekday at a regular place
-  $('over12Row').hidden = morocco || sat;
-  $('over13Row').hidden = morocco || sat || !s.over12;
+  $('over12Row').hidden = morocco || !anyWeekday;
+  $('over13Row').hidden = morocco || !anyWeekday || !s.over12;
   if (!s.over12) $('over13').checked = false;
   // Free day only matters for Morocco on a weekday
-  $('freeDayRow').hidden = !morocco || sat;
+  $('freeDayRow').hidden = !morocco || !anyWeekday;
 
   $('placeLabel').textContent = s.place || 'בחר מקום';
   $('placeBtn').classList.toggle('empty', !s.place);
 
-  if (!s.date) { $('pct').textContent = '—'; $('pctReason').textContent = ''; return; }
-  const { pct, reason } = calcPct(formState());
-  $('pct').textContent = pct + '%';
-  $('pctReason').textContent = reason;
+  const multi = dates.length > 1;
+  $('pctTitle').textContent = multi ? `אחוז שכר ל־${dates.length} ימים` : 'אחוז שכר ליום זה';
+  $('pct').hidden = multi;
+  $('pctReason').hidden = multi;
+  $('pctList').hidden = !multi;
+  $('saveBtn').textContent = multi ? `שמור ${dates.length} דיווחים` : 'שמור דיווח';
+
+  if (!dates.length) { $('pct').hidden = false; $('pct').textContent = '—'; $('pctReason').textContent = ''; return; }
+  if (multi) {
+    $('pctList').innerHTML = dates.map((d) => {
+      const e = entryFor(d, s);
+      return `<li><span>${fmtDate(d)} · ${dayName(d)}</span><b>${e.pct}%</b></li>`;
+    }).join('');
+  } else {
+    const e = entryFor(dates[0], s);
+    $('pct').textContent = e.pct + '%';
+    $('pctReason').textContent = e.reason;
+  }
 }
 
 function resetToggles() {
@@ -182,31 +235,27 @@ document.addEventListener('click', (e) => {
 // ---------- Save ----------
 $('saveBtn').addEventListener('click', () => {
   const s = formState();
-  if (!s.date) return flash('נא לבחור תאריך', true);
+  const dates = allDates();
+  if (!dates.length) return flash('נא לבחור תאריך', true);
   if (!s.place) return flash('נא לבחור מקום', true);
 
-  const existing = entries.findIndex((x) => x.date === s.date);
-  if (existing >= 0 && !confirm(`כבר יש דיווח ל־${fmtDate(s.date)}. להחליף אותו?`)) return;
+  const clash = dates.filter((d) => entries.some((x) => x.date === d));
+  if (clash.length && !confirm(`כבר יש דיווח ל־${clash.map(fmtDate).join(', ')}. להחליף?`)) return;
 
-  const { pct } = calcPct(s);
-  const entry = {
-    date: s.date,
-    place: s.place,
-    morocco: isMorocco(s.place),
-    over12: !$('over12Row').hidden && s.over12,
-    over13: !$('over13Row').hidden && s.over13,
-    freeDay: !$('freeDayRow').hidden && s.freeDay,
-    pct,
-  };
-  if (existing >= 0) entries[existing] = entry; else entries.push(entry);
+  dates.forEach((d) => {
+    const { reason, ...entry } = entryFor(d, s);
+    const i = entries.findIndex((x) => x.date === d);
+    if (i >= 0) entries[i] = entry; else entries.push(entry);
+  });
   entries.sort((a, b) => a.date.localeCompare(b.date));
   store(K_ENTRIES, entries);
 
-  $('month').value = s.date.slice(0, 7);
+  $('month').value = dates[dates.length - 1].slice(0, 7);
   renderEntries();
   resetToggles();
+  $('extraDates').innerHTML = '';
   refreshForm();
-  flash('הדיווח נשמר ✓');
+  flash(dates.length > 1 ? `${dates.length} דיווחים נשמרו ✓` : 'הדיווח נשמר ✓');
 });
 
 // ---------- History ----------
@@ -282,6 +331,7 @@ $('exportBtn').addEventListener('click', () => {
 
 // ---------- Init ----------
 ['date', 'over12', 'over13', 'freeDay'].forEach((id) => $(id).addEventListener('change', refreshForm));
+$('addDateBtn').addEventListener('click', () => addDateRow());
 $('date').value = todayStr();
 $('month').value = todayStr().slice(0, 7);
 refreshForm();

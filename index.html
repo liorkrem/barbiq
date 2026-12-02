@@ -29,6 +29,8 @@
         <input type="date" id="date">
         <small id="dayName" class="hint"></small>
       </label>
+      <div id="extraDates" class="extra-dates"></div>
+      <button type="button" id="addDateBtn" class="link-btn">+ הוסף תאריך נוסף</button>
 
       <div class="field">
         <span>מקום</span>
@@ -70,9 +72,10 @@
       </label>
 
       <div class="result">
-        <span>אחוז שכר ליום זה</span>
+        <span id="pctTitle">אחוז שכר ליום זה</span>
         <strong id="pct">100%</strong>
         <small id="pctReason" class="hint"></small>
+        <ul id="pctList" class="pct-list" hidden></ul>
       </div>
 
       <button id="saveBtn" class="primary">שמור דיווח</button>

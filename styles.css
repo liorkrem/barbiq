@@ -135,3 +135,14 @@ input[type=date], input[type=month], .select, .add-place input {
 .entries .pct { font-weight: 700; color: var(--brand); font-size: 18px; }
 .entries .del { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 6px; }
 .entries .none { color: var(--muted); border: 0; justify-content: center; }
+.extra-dates { display: grid; gap: 8px; margin-top: -6px; }
+.extra-dates:empty { display: none; }
+.date-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; }
+.date-row .del { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 6px 8px; }
+.link-btn {
+  justify-self: start; font: inherit; font-size: 15px; font-weight: 600;
+  background: none; border: 0; color: var(--brand); padding: 2px 0; cursor: pointer; margin-top: -6px;
+}
+.pct-list { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; gap: 6px; }
+.pct-list li { display: flex; justify-content: space-between; gap: 12px; }
+.pct-list b { color: var(--brand); font-size: 18px; }
