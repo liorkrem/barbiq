@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#b4232c"/>
-  <text x="256" y="250" text-anchor="middle" dominant-baseline="middle" fill="#fff"
-        font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="800" font-size="190">BQ</text>
-  <text x="256" y="372" text-anchor="middle" dominant-baseline="middle" fill="#fff"
-        font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="600" font-size="50">שעות</text>
+  <defs>
+    <linearGradient id="g" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24508c"/>
+      <stop offset=".45" stop-color="#12294b"/>
+      <stop offset="1" stop-color="#0b1f3a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <text x="256" y="232" text-anchor="middle" dominant-baseline="middle" fill="#fff"
+        font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="700" font-size="170">BQ</text>
+  <rect x="182" y="346" width="148" height="14" rx="7" fill="#c8962e"/>
 </svg>

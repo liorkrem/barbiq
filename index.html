@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#b4232c">
+  <meta name="theme-color" content="#0b1f3a">
   <title>BarbiQ – דיווח שעות</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -16,26 +16,37 @@
 </head>
 <body>
   <header class="top">
-    <h1>BarbiQ</h1>
-    <span class="sub">דיווח שעות</span>
+    <div class="brand">
+      <div class="logo">BQ</div>
+      <div>
+        <h1>BarbiQ</h1>
+        <span class="sub">דיווח שעות עבודה</span>
+      </div>
+    </div>
+    <span id="todayChip" class="today-chip"></span>
   </header>
 
   <main>
     <section class="card">
-      <h2>דיווח יום עבודה</h2>
+      <h2>דיווח חדש</h2>
 
       <div class="field" id="dateField">
-        <span>תאריך / תקופה</span>
+        <span class="label">תאריך / תקופה</span>
         <button type="button" id="dateBtn" class="select">
-          <span id="dateLabel" dir="ltr"></span>
-          <span class="chev">📅</span>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          <span id="dateLabel" class="select-text" dir="ltr"></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <small id="dayName" class="hint"></small>
         <div id="calSheet" class="sheet cal" hidden>
           <div class="cal-head">
-            <button type="button" id="calPrev" aria-label="חודש קודם">›</button>
+            <button type="button" id="calPrev" class="icon-btn" aria-label="חודש קודם">
+              <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
             <strong id="calTitle"></strong>
-            <button type="button" id="calNext" aria-label="חודש הבא">‹</button>
+            <button type="button" id="calNext" class="icon-btn" aria-label="חודש הבא">
+              <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
           </div>
           <div class="cal-grid cal-dow">
             <span>א</span><span>ב</span><span>ג</span><span>ד</span><span>ה</span><span>ו</span><span>ש</span>
@@ -43,72 +54,103 @@
           <div id="calDays" class="cal-grid"></div>
           <p id="calHint" class="sheet-hint"></p>
           <div class="cal-foot">
-            <button type="button" id="calToday" class="secondary">היום</button>
-            <button type="button" id="calOk" class="primary">אישור</button>
+            <button type="button" id="calToday" class="btn ghost">היום</button>
+            <button type="button" id="calOk" class="btn primary">אישור</button>
           </div>
         </div>
       </div>
 
       <div class="field" id="placeField">
-        <span>מקום</span>
+        <span class="label">מקום</span>
         <button type="button" id="placeBtn" class="select">
-          <span id="placeLabel">בחר מקום</span>
-          <span class="chev">▾</span>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <span id="placeLabel" class="select-text">בחר מקום</span>
+          <span id="placeCountry" class="country" hidden></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div id="placeSheet" class="sheet" hidden>
           <ul id="placeList"></ul>
           <form id="addPlaceForm" class="add-place">
-            <div class="add-row">
-              <input id="newPlace" placeholder="הוסף מקום חדש" autocomplete="off">
-              <button type="submit">הוסף</button>
-            </div>
-            <label class="mini-check">
-              <input type="checkbox" id="newMorocco"> המקום נמצא במרוקו (תעריף מרוקו)
-            </label>
+            <input id="newPlace" placeholder="שם מקום חדש" autocomplete="off">
+            <select id="newCountry" aria-label="מדינה"></select>
+            <button type="submit" class="btn primary">הוסף</button>
           </form>
-          <p class="sheet-hint">לחיצה על המדינה ליד מקום מחליפה בין ישראל למרוקו</p>
+          <p class="sheet-hint">המדינה מזוהה לפי שם המקום ונקבעת בהוספה. תעריף מרוקו חל על מקומות במרוקו.</p>
         </div>
       </div>
 
-      <label class="toggle" id="over12Row">
-        <input type="checkbox" id="over12">
-        <span class="box"></span>
-        <span>עבדתי יותר מ־12 שעות היום</span>
-      </label>
-
-      <label class="toggle" id="over13Row" hidden>
-        <input type="checkbox" id="over13">
-        <span class="box"></span>
-        <span>יותר מ־13 שעות</span>
-      </label>
-
-      <label class="toggle" id="freeDayRow" hidden>
-        <input type="checkbox" id="freeDay">
-        <span class="box"></span>
-        <span>יום חופש</span>
-      </label>
-
-      <div class="result">
-        <span id="pctTitle">אחוז שכר ליום זה</span>
-        <strong id="pct">100%</strong>
-        <small id="pctReason" class="hint"></small>
-        <ul id="pctList" class="pct-list" hidden></ul>
+      <div class="switches">
+        <label class="switch-row" id="over12Row">
+          <span>עבדתי יותר מ־12 שעות</span>
+          <input type="checkbox" id="over12" role="switch">
+          <span class="switch"></span>
+        </label>
+        <label class="switch-row" id="over13Row" hidden>
+          <span>יותר מ־13 שעות</span>
+          <input type="checkbox" id="over13" role="switch">
+          <span class="switch"></span>
+        </label>
+        <label class="switch-row" id="freeDayRow" hidden>
+          <span>יום חופש / טיסות</span>
+          <input type="checkbox" id="freeDay" role="switch">
+          <span class="switch"></span>
+        </label>
       </div>
 
-      <button id="saveBtn" class="primary">שמור דיווח</button>
+      <div class="result">
+        <span id="pctTitle" class="result-title">אחוז שכר ליום זה</span>
+        <button type="button" id="pct" class="pct-big" aria-label="שינוי אחוז"></button>
+        <small id="pctReason" class="result-reason"></small>
+        <ul id="pctList" class="pct-list" hidden></ul>
+        <small class="result-tip">לחץ על האחוז כדי לשנות אותו</small>
+      </div>
+
+      <button id="saveBtn" class="btn primary big">שמור דיווח</button>
       <p id="msg" class="msg" role="status"></p>
     </section>
 
     <section class="card">
       <div class="row-between">
         <h2>הדיווחים שלי</h2>
-        <input type="month" id="month">
+        <div class="month-nav">
+          <button type="button" id="monthPrev" class="icon-btn" aria-label="חודש קודם">
+            <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <strong id="monthLabel"></strong>
+          <button type="button" id="monthNext" class="icon-btn" aria-label="חודש הבא">
+            <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+          </button>
+        </div>
       </div>
-      <div id="summary" class="summary"></div>
+      <div id="summary" class="stats"></div>
       <ul id="entries" class="entries"></ul>
-      <button id="exportBtn" class="secondary">ייצוא לאקסל (CSV)</button>
+      <button id="exportBtn" class="btn ghost">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>
+        ייצוא החודש לאקסל
+      </button>
     </section>
   </main>
+
+  <dialog id="pctDialog" class="dialog">
+    <form id="pctForm">
+      <h3 id="pctDialogTitle">שינוי אחוז שכר</h3>
+      <p id="pctDialogSub" class="hint"></p>
+      <div class="pct-input">
+        <input id="pctInput" type="number" inputmode="numeric" min="0" max="1000" step="1" required>
+        <span>%</span>
+      </div>
+      <div class="chips">
+        <button type="button" data-v="100">100%</button>
+        <button type="button" data-v="150">150%</button>
+        <button type="button" data-v="200">200%</button>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="btn primary">שמור</button>
+        <button type="button" id="pctAutoBtn" class="btn ghost">חישוב אוטומטי</button>
+        <button type="button" id="pctCancelBtn" class="btn text">ביטול</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="history.js"></script>
   <script src="app.js"></script>

@@ -1,5 +1,5 @@
 // Lets the app open with no internet. Bump VERSION whenever the files change.
-const VERSION = 'barbiq-v8';
+const VERSION = 'barbiq-v10';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'history.js', 'manifest.json', 'icon.svg', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
