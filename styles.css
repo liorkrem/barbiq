@@ -88,7 +88,7 @@ input[type=date], input[type=month], .select, .add-place input {
 .sheet-hint { margin: 0; padding: 0 10px 10px; font-size: 13px; color: var(--muted); }
 .sheet li button.mor {
   font: inherit; font-size: 13px; border-radius: 999px; padding: 4px 10px; cursor: pointer;
-  background: none; color: var(--muted); border: 1px dashed var(--border);
+  background: var(--bg); color: var(--text); border: 1px solid var(--border); min-width: 58px;
 }
 .sheet li button.mor.on { background: var(--brand); color: #fff; border: 1px solid var(--brand); }
 .add-place button {

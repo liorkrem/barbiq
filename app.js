@@ -234,7 +234,7 @@ function renderPlaces() {
     <li class="${p.name === selectedPlace ? 'selected' : ''}">
       <button type="button" class="pick" data-i="${i}">${esc(p.name)}</button>
       <button type="button" class="mor ${p.morocco ? 'on' : ''}" data-i="${i}"
-        aria-pressed="${p.morocco}" title="תעריף מרוקו">מרוקו</button>
+        aria-pressed="${p.morocco}" title="החלף בין ישראל למרוקו">${p.morocco ? 'מרוקו' : 'ישראל'}</button>
       <button type="button" class="del" data-i="${i}" aria-label="מחק ${esc(p.name)}">✕</button>
     </li>`).join('');
 }
