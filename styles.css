@@ -159,3 +159,4 @@ input[type=date], input[type=month], .select, .add-place input {
 .cal .sheet-hint { padding: 4px 4px 0; text-align: center; }
 .cal-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
 .cal-foot button { padding: 10px; }
+.entries .pct { min-width: 56px; text-align: center; }

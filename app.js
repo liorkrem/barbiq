@@ -332,7 +332,8 @@ function entryNote(e) {
   if (e.morocco && !MOROCCO_NAME.test(e.place)) bits.push('מרוקו');
   if (e.over13) bits.push('מעל 13 ש׳');
   else if (e.over12) bits.push('מעל 12 ש׳');
-  if (e.freeDay) bits.push('יום חופש');
+  if (e.freeDay && !e.note) bits.push('יום חופש');
+  if (e.note) bits.push(esc(e.note));
   return bits.join(' · ');
 }
 
@@ -392,7 +393,35 @@ $('exportBtn').addEventListener('click', () => {
   URL.revokeObjectURL(a.href);
 });
 
+// ---------- One-time import of past reports (history.js) ----------
+function importHistory() {
+  const K = 'barbiq.historyImported.' + window.BARBIQ_HISTORY_YEAR;
+  if (!window.BARBIQ_HISTORY || load(K, false)) return;
+  const year = window.BARBIQ_HISTORY_YEAR;
+  let added = 0;
+  window.BARBIQ_HISTORY.trim().split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
+    const [dm, place, flags = '', note = ''] = line.split('|').map((x) => x.trim());
+    const [d, m] = dm.split('/');
+    const date = `${year}-${m}-${d}`;
+    if (!places.some((p) => p.name === place)) places.push({ name: place, morocco: MOROCCO_NAME.test(place) });
+    if (entries.some((x) => x.date === date)) return; // never overwrite his own report
+    const e = entryFor(date, { place, over12: /\bo12\b/.test(flags), over13: false, freeDay: /\bfree\b/.test(flags) });
+    delete e.reason;
+    const forced = flags.match(/pct=(\d+)/);
+    if (forced) e.pct = Number(forced[1]);
+    if (note) e.note = note;
+    entries.push(e);
+    added++;
+  });
+  entries.sort((a, b) => a.date.localeCompare(b.date));
+  store(K_PLACES, places);
+  store(K_ENTRIES, entries);
+  store(K, true);
+  if (added) setTimeout(() => flash(`נוספו ${added} דיווחים מהשנה האחרונה ✓`), 300);
+}
+
 // ---------- Init ----------
+importHistory();
 ['over12', 'over13', 'freeDay'].forEach((id) => $(id).addEventListener('change', refreshForm));
 $('month').value = todayStr().slice(0, 7);
 refreshForm();

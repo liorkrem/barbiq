@@ -1,6 +1,6 @@
 // Lets the app open with no internet. Bump VERSION whenever the files change.
-const VERSION = 'barbiq-v5';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.json', 'icon.svg', 'icon-180.png'];
+const VERSION = 'barbiq-v7';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'history.js', 'manifest.json', 'icon.svg', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
