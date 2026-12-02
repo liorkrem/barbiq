@@ -24,15 +24,32 @@
     <section class="card">
       <h2>דיווח יום עבודה</h2>
 
-      <label class="field">
-        <span>תאריך</span>
-        <input type="date" id="date">
+      <div class="field" id="dateField">
+        <span>תאריך / תקופה</span>
+        <button type="button" id="dateBtn" class="select">
+          <span id="dateLabel" dir="ltr"></span>
+          <span class="chev">📅</span>
+        </button>
         <small id="dayName" class="hint"></small>
-      </label>
-      <div id="extraDates" class="extra-dates"></div>
-      <button type="button" id="addDateBtn" class="link-btn">+ הוסף תאריך נוסף</button>
+        <div id="calSheet" class="sheet cal" hidden>
+          <div class="cal-head">
+            <button type="button" id="calPrev" aria-label="חודש קודם">›</button>
+            <strong id="calTitle"></strong>
+            <button type="button" id="calNext" aria-label="חודש הבא">‹</button>
+          </div>
+          <div class="cal-grid cal-dow">
+            <span>א</span><span>ב</span><span>ג</span><span>ד</span><span>ה</span><span>ו</span><span>ש</span>
+          </div>
+          <div id="calDays" class="cal-grid"></div>
+          <p id="calHint" class="sheet-hint"></p>
+          <div class="cal-foot">
+            <button type="button" id="calToday" class="secondary">היום</button>
+            <button type="button" id="calOk" class="primary">אישור</button>
+          </div>
+        </div>
+      </div>
 
-      <div class="field">
+      <div class="field" id="placeField">
         <span>מקום</span>
         <button type="button" id="placeBtn" class="select">
           <span id="placeLabel">בחר מקום</span>

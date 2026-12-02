@@ -135,14 +135,27 @@ input[type=date], input[type=month], .select, .add-place input {
 .entries .pct { font-weight: 700; color: var(--brand); font-size: 18px; }
 .entries .del { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 4px 6px; }
 .entries .none { color: var(--muted); border: 0; justify-content: center; }
-.extra-dates { display: grid; gap: 8px; margin-top: -6px; }
-.extra-dates:empty { display: none; }
-.date-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 8px; }
-.date-row .del { background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; padding: 6px 8px; }
-.link-btn {
-  justify-self: start; font: inherit; font-size: 15px; font-weight: 600;
-  background: none; border: 0; color: var(--brand); padding: 2px 0; cursor: pointer; margin-top: -6px;
-}
 .pct-list { list-style: none; margin: 4px 0 0; padding: 0; width: 100%; display: grid; gap: 6px; }
 .pct-list li { display: flex; justify-content: space-between; gap: 12px; }
 .pct-list b { color: var(--brand); font-size: 18px; }
+
+.pct-list { max-height: 260px; overflow: auto; }
+.cal { padding: 10px; display: grid; gap: 6px; }
+.cal-head { display: flex; justify-content: space-between; align-items: center; }
+.cal-head button { font: inherit; font-size: 24px; background: none; border: 0; color: var(--text); padding: 4px 14px; cursor: pointer; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px 0; text-align: center; }
+.cal-dow span { font-size: 13px; color: var(--muted); padding: 4px 0; }
+.cal-grid button {
+  font: inherit; font-size: 16px; color: var(--text); background: none; border: 0;
+  height: 42px; cursor: pointer; border-radius: 0;
+}
+.cal-grid button.sat { color: var(--brand); }
+.cal-grid button.today { font-weight: 800; text-decoration: underline; }
+.cal-grid button.in { background: color-mix(in srgb, var(--brand) 16%, transparent); }
+.cal-grid button.start, .cal-grid button.end { background: var(--brand); color: #fff; font-weight: 700; }
+.cal-grid button.start { border-radius: 0 21px 21px 0; }
+.cal-grid button.end { border-radius: 21px 0 0 21px; }
+.cal-grid button.start.end { border-radius: 21px; }
+.cal .sheet-hint { padding: 4px 4px 0; text-align: center; }
+.cal-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.cal-foot button { padding: 10px; }

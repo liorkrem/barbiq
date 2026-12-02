@@ -70,10 +70,79 @@ function flash(text, isErr = false) {
   flash.t = setTimeout(() => (m.textContent = ''), 2500);
 }
 
+function ymd(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function shortDate(dateStr) {
+  const [, m, d] = dateStr.split('-');
+  return `${d}/${m}`;
+}
+
+// ---------- Date range (one calendar: 1st tap = start, 2nd tap = end) ----------
+let rangeStart = todayStr();
+let rangeEnd = null; // null = single day
+let pickingEnd = false; // false = next tap picks the start date
+let calView = new Date(); // month shown in the calendar
+const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
+function renderCalendar() {
+  const y = calView.getFullYear(), m = calView.getMonth();
+  $('calTitle').textContent = `${MONTHS[m]} ${y}`;
+  const first = new Date(y, m, 1).getDay();
+  const count = new Date(y, m + 1, 0).getDate();
+  const end = rangeEnd || rangeStart;
+  const today = todayStr();
+  let html = '<span></span>'.repeat(first);
+  for (let d = 1; d <= count; d++) {
+    const ds = ymd(new Date(y, m, d));
+    const cls = [
+      ds === rangeStart && 'start',
+      ds === end && 'end',
+      ds > rangeStart && ds < end && 'in',
+      ds === today && 'today',
+      new Date(y, m, d).getDay() === 6 && 'sat',
+    ].filter(Boolean).join(' ');
+    html += `<button type="button" class="${cls}" data-d="${ds}">${d}</button>`;
+  }
+  $('calDays').innerHTML = html;
+  $('calHint').textContent = pickingEnd
+    ? 'לתקופה: לחץ על תאריך הסיום. ליום אחד: אישור'
+    : 'לחץ על תאריך ההתחלה';
+}
+
+function toggleCal(open) {
+  const sheet = $('calSheet');
+  sheet.hidden = open === undefined ? !sheet.hidden : !open;
+  if (!sheet.hidden) {
+    pickingEnd = false;
+    calView = new Date(rangeStart + 'T12:00:00');
+    renderCalendar();
+  }
+}
+
+$('dateBtn').addEventListener('click', () => toggleCal());
+$('calPrev').addEventListener('click', () => { calView.setMonth(calView.getMonth() - 1, 1); renderCalendar(); });
+$('calNext').addEventListener('click', () => { calView.setMonth(calView.getMonth() + 1, 1); renderCalendar(); });
+$('calDays').addEventListener('click', (e) => {
+  const d = e.target.closest('button')?.dataset.d;
+  if (!d) return;
+  if (!pickingEnd || d < rangeStart) {
+    rangeStart = d; rangeEnd = null; pickingEnd = true; // new start
+  } else {
+    rangeEnd = d === rangeStart ? null : d; pickingEnd = false; // end chosen
+  }
+  renderCalendar();
+  refreshForm();
+});
+$('calToday').addEventListener('click', () => {
+  rangeStart = todayStr(); rangeEnd = null; pickingEnd = true;
+  calView = new Date(); renderCalendar(); refreshForm();
+});
+$('calOk').addEventListener('click', () => toggleCal(false));
+
 // ---------- Form ----------
 function formState() {
   return {
-    date: $('date').value,
     place: selectedPlace,
     over12: $('over12').checked,
     over13: $('over13').checked,
@@ -81,10 +150,12 @@ function formState() {
   };
 }
 
-/** All dates in the form (main + extra), without blanks or duplicates, in order. */
+/** Every date from start to end (inclusive). */
 function allDates() {
-  const extra = [...document.querySelectorAll('#extraDates input')].map((i) => i.value);
-  return [...new Set([$('date').value, ...extra].filter(Boolean))].sort();
+  const out = [];
+  const end = rangeEnd || rangeStart;
+  for (let d = new Date(rangeStart + 'T12:00:00'); ymd(d) <= end; d.setDate(d.getDate() + 1)) out.push(ymd(d));
+  return out;
 }
 
 /** The entry that would be saved for one date, given the form state. */
@@ -103,27 +174,17 @@ function entryFor(date, s) {
   return { ...e, pct, reason };
 }
 
-function addDateRow(value = '') {
-  const row = document.createElement('div');
-  row.className = 'date-row';
-  row.innerHTML = `<input type="date" value="${value}">
-    <small class="hint"></small>
-    <button type="button" class="del" aria-label="הסר תאריך">✕</button>`;
-  $('extraDates').append(row);
-  row.querySelector('input').addEventListener('change', refreshForm);
-  row.querySelector('.del').addEventListener('click', () => { row.remove(); refreshForm(); });
-  refreshForm();
-  if (!value) row.querySelector('input').focus();
-}
-
 function refreshForm() {
   const s = formState();
-  $('dayName').textContent = dayName(s.date);
-  document.querySelectorAll('#extraDates .date-row').forEach((r) => {
-    r.querySelector('small').textContent = dayName(r.querySelector('input').value);
-  });
-
   const dates = allDates();
+  if (rangeEnd) {
+    $('dateLabel').textContent = `${shortDate(rangeStart)} – ${shortDate(rangeEnd)}`;
+    $('dayName').textContent = `${dates.length} ימים · ${dayName(rangeStart)} עד ${dayName(rangeEnd)}`;
+  } else {
+    $('dateLabel').textContent = fmtDate(rangeStart);
+    $('dayName').textContent = dayName(rangeStart) + (rangeStart === todayStr() ? ' · היום' : '');
+  }
+
   const anyWeekday = dates.some((d) => !isSaturday(d));
   const morocco = isMorocco(s.place);
 
@@ -144,7 +205,6 @@ function refreshForm() {
   $('pctList').hidden = !multi;
   $('saveBtn').textContent = multi ? `שמור ${dates.length} דיווחים` : 'שמור דיווח';
 
-  if (!dates.length) { $('pct').hidden = false; $('pct').textContent = '—'; $('pctReason').textContent = ''; return; }
   if (multi) {
     $('pctList').innerHTML = dates.map((d) => {
       const e = entryFor(d, s);
@@ -228,8 +288,10 @@ $('addPlaceForm').addEventListener('submit', (e) => {
 });
 
 document.addEventListener('click', (e) => {
-  // Ignore clicks on list items that were just re-rendered (no longer in the page)
-  if (document.contains(e.target) && !e.target.closest('.field')) toggleSheet(false);
+  // Ignore clicks on items that were just re-rendered (no longer in the page)
+  if (!document.contains(e.target)) return;
+  if (!e.target.closest('#placeField')) toggleSheet(false);
+  if (!e.target.closest('#dateField')) $('calSheet').hidden = true;
 });
 
 // ---------- Save ----------
@@ -253,7 +315,8 @@ $('saveBtn').addEventListener('click', () => {
   $('month').value = dates[dates.length - 1].slice(0, 7);
   renderEntries();
   resetToggles();
-  $('extraDates').innerHTML = '';
+  rangeStart = todayStr();
+  rangeEnd = null;
   refreshForm();
   flash(dates.length > 1 ? `${dates.length} דיווחים נשמרו ✓` : 'הדיווח נשמר ✓');
 });
@@ -330,9 +393,7 @@ $('exportBtn').addEventListener('click', () => {
 });
 
 // ---------- Init ----------
-['date', 'over12', 'over13', 'freeDay'].forEach((id) => $(id).addEventListener('change', refreshForm));
-$('addDateBtn').addEventListener('click', () => addDateRow());
-$('date').value = todayStr();
+['over12', 'over13', 'freeDay'].forEach((id) => $(id).addEventListener('change', refreshForm));
 $('month').value = todayStr().slice(0, 7);
 refreshForm();
 renderEntries();
