@@ -394,15 +394,33 @@ $('exportBtn').addEventListener('click', () => {
 });
 
 // ---------- One-time import of past reports (history.js) ----------
+// Each history date is imported once. Dates already imported are remembered, so a day
+// he deleted on purpose never comes back, but days added to history.js later still arrive.
+const K_IMPORTED = 'barbiq.importedDates';
+const ADDED_LATER = ['2026-08-09', '2026-08-10', '2026-08-11', '2026-08-12'];
+
 function importHistory() {
-  const K = 'barbiq.historyImported.' + window.BARBIQ_HISTORY_YEAR;
-  if (!window.BARBIQ_HISTORY || load(K, false)) return;
+  if (!window.BARBIQ_HISTORY) return;
   const year = window.BARBIQ_HISTORY_YEAR;
+  const lines = window.BARBIQ_HISTORY.trim().split('\n').map((l) => l.trim()).filter(Boolean)
+    .map((line) => {
+      const [dm, place, flags = '', note = ''] = line.split('|').map((x) => x.trim());
+      const [d, m] = dm.split('/');
+      return { date: `${year}-${m}-${d}`, place, flags, note };
+    });
+
+  let imported = load(K_IMPORTED, null);
+  if (!imported) {
+    // Phones that ran the first version of the import: everything but the later days is done.
+    const oldKey = 'barbiq.historyImported.' + year;
+    imported = load(oldKey, false) ? lines.map((l) => l.date).filter((d) => !ADDED_LATER.includes(d)) : [];
+  }
+  const done = new Set(imported);
+
   let added = 0;
-  window.BARBIQ_HISTORY.trim().split('\n').map((l) => l.trim()).filter(Boolean).forEach((line) => {
-    const [dm, place, flags = '', note = ''] = line.split('|').map((x) => x.trim());
-    const [d, m] = dm.split('/');
-    const date = `${year}-${m}-${d}`;
+  lines.forEach(({ date, place, flags, note }) => {
+    if (done.has(date)) return;
+    done.add(date);
     if (!places.some((p) => p.name === place)) places.push({ name: place, morocco: MOROCCO_NAME.test(place) });
     if (entries.some((x) => x.date === date)) return; // never overwrite his own report
     const e = entryFor(date, { place, over12: /\bo12\b/.test(flags), over13: false, freeDay: /\bfree\b/.test(flags) });
@@ -416,7 +434,7 @@ function importHistory() {
   entries.sort((a, b) => a.date.localeCompare(b.date));
   store(K_PLACES, places);
   store(K_ENTRIES, entries);
-  store(K, true);
+  store(K_IMPORTED, [...done]);
   if (added) setTimeout(() => flash(`נוספו ${added} דיווחים מהשנה האחרונה ✓`), 300);
 }
 
