@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b4232c">
+  <title>BarbiQ – דיווח שעות</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BarbiQ">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>BarbiQ</h1>
+    <span class="sub">דיווח שעות</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>דיווח יום עבודה</h2>
+
+      <label class="field">
+        <span>תאריך</span>
+        <input type="date" id="date">
+        <small id="dayName" class="hint"></small>
+      </label>
+
+      <div class="field">
+        <span>מקום</span>
+        <button type="button" id="placeBtn" class="select">
+          <span id="placeLabel">בחר מקום</span>
+          <span class="chev">▾</span>
+        </button>
+        <div id="placeSheet" class="sheet" hidden>
+          <ul id="placeList"></ul>
+          <form id="addPlaceForm" class="add-place">
+            <div class="add-row">
+              <input id="newPlace" placeholder="הוסף מקום חדש" autocomplete="off">
+              <button type="submit">הוסף</button>
+            </div>
+            <label class="mini-check">
+              <input type="checkbox" id="newMorocco"> המקום נמצא במרוקו (תעריף מרוקו)
+            </label>
+          </form>
+          <p class="sheet-hint">לחיצה על "מרוקו" ליד מקום מסמנת אותו בתעריף מרוקו</p>
+        </div>
+      </div>
+
+      <label class="toggle" id="over12Row">
+        <input type="checkbox" id="over12">
+        <span class="box"></span>
+        <span>עבדתי יותר מ־12 שעות היום</span>
+      </label>
+
+      <label class="toggle" id="over13Row" hidden>
+        <input type="checkbox" id="over13">
+        <span class="box"></span>
+        <span>יותר מ־13 שעות</span>
+      </label>
+
+      <label class="toggle" id="freeDayRow" hidden>
+        <input type="checkbox" id="freeDay">
+        <span class="box"></span>
+        <span>יום חופש</span>
+      </label>
+
+      <div class="result">
+        <span>אחוז שכר ליום זה</span>
+        <strong id="pct">100%</strong>
+        <small id="pctReason" class="hint"></small>
+      </div>
+
+      <button id="saveBtn" class="primary">שמור דיווח</button>
+      <p id="msg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>הדיווחים שלי</h2>
+        <input type="month" id="month">
+      </div>
+      <div id="summary" class="summary"></div>
+      <ul id="entries" class="entries"></ul>
+      <button id="exportBtn" class="secondary">ייצוא לאקסל (CSV)</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
